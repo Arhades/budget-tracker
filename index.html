@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Daily Budget</title>
+  <meta name="description" content="A calm, minimalist daily budget tracker. Log expenses in seconds, see your month at a glance.">
+  <meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Budget">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="seg" id="view-switch" role="tablist" aria-label="View" data-active="today">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button type="button" role="tab" id="tab-today" data-view="today" aria-selected="true" aria-controls="view-today">Today</button>
+        <button type="button" role="tab" id="tab-budget" data-view="budget" aria-selected="false" aria-controls="view-budget">Budget</button>
+      </div>
+      <button type="button" class="icon-btn" id="open-settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+      </button>
+    </header>
+
+    <main>
+      <!-- TODAY -->
+      <section class="view" id="view-today" role="tabpanel" aria-labelledby="tab-today">
+        <div class="datebar">
+          <button type="button" class="icon-btn" id="prev-day" aria-label="Previous day">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <h1 class="date-title" id="day-title" aria-live="polite">
+            <span id="day-rel">Today</span><span class="date-sep" aria-hidden="true">·</span><span class="date-md" id="day-md"></span>
+          </h1>
+          <button type="button" class="icon-btn" id="next-day" aria-label="Next day">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="jump-slot">
+          <button type="button" class="jump is-hidden" id="jump-today" tabindex="-1" aria-hidden="true">Back to today</button>
+        </div>
+
+        <form class="entry card" id="entry-form" autocomplete="off" novalidate>
+          <label class="amount-field" id="amount-field">
+            <span class="amount-sym" data-currency>$</span>
+            <input id="entry-amount" class="amount-input num" inputmode="decimal" placeholder="0.00" aria-label="Amount" enterkeyhint="done" spellcheck="false">
+          </label>
+          <div class="pills" id="entry-cats" role="radiogroup" aria-label="Category"></div>
+          <input id="entry-note" class="field note-input" placeholder="Note (optional)" maxlength="60" aria-label="Note" enterkeyhint="done">
+          <button type="submit" class="btn-primary add-btn">Add</button>
+        </form>
+
+        <section class="day-section" id="day-section" aria-labelledby="day-count">
+          <div class="list-head">
+            <h2 id="day-count">Expenses</h2>
+            <span class="day-total"><span class="muted">Total</span> <strong class="num" id="day-total">$0.00</strong></span>
+          </div>
+          <ul class="exp-list card" id="expense-list" hidden></ul>
+          <p class="empty card" id="day-empty">No expenses logged today.</p>
+          <button type="button" class="month-hint" id="month-hint" hidden></button>
+        </section>
+      </section>
+
+      <!-- BUDGET -->
+      <section class="view" id="view-budget" role="tabpanel" aria-labelledby="tab-budget" hidden>
+        <div class="datebar">
+          <button type="button" class="icon-btn" id="prev-month" aria-label="Previous month">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <h1 class="date-title" id="month-title" aria-live="polite"></h1>
+          <button type="button" class="icon-btn" id="next-month" aria-label="Next month">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="jump-slot">
+          <button type="button" class="jump is-hidden" id="jump-month" tabindex="-1" aria-hidden="true">Back to this month</button>
+        </div>
+
+        <div class="month-body" id="month-body">
+          <div class="overview card">
+            <div class="ov-figures">
+              <div>
+                <span class="ov-label">Spent</span>
+                <span class="ov-value num" id="ov-spent">$0.00</span>
+              </div>
+              <div class="ov-right">
+                <span class="ov-label" id="ov-left-label">Remaining</span>
+                <span class="ov-value num" id="ov-left">$0.00</span>
+              </div>
+            </div>
+            <div class="bar" id="ov-bar"><span></span></div>
+            <p class="ov-foot" id="ov-foot"></p>
+          </div>
+
+          <div class="list-head">
+            <h2>Categories</h2>
+            <button type="button" class="text-btn" id="edit-cats">Edit</button>
+          </div>
+          <ul class="budget-list card" id="budget-list"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Categories sheet -->
+  <dialog class="sheet" id="cat-sheet" aria-labelledby="cat-sheet-title">
+    <div class="sheet-panel">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="cat-sheet-title">Categories &amp; budgets</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="sheet-hint">Set a monthly limit for each category. Tap a dot to change its color.</p>
+      <ul class="cat-list" id="cat-list"></ul>
+      <button type="button" class="add-cat" id="add-cat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add category
+      </button>
+      <p class="sheet-total"><span>Total monthly budget</span><strong class="num" id="cat-total">$0</strong></p>
+    </div>
+  </dialog>
+
+  <!-- Settings sheet -->
+  <dialog class="sheet" id="settings-sheet" aria-labelledby="settings-title">
+    <div class="sheet-panel">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="settings-title">Settings</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="setting">
+        <label class="setting-label" for="currency-input">Currency symbol</label>
+        <div class="currency-row">
+          <input id="currency-input" class="field currency-input" maxlength="4" spellcheck="false" autocomplete="off">
+          <div class="presets" id="currency-presets">
+            <button type="button" class="chip" data-sym="$">$</button>
+            <button type="button" class="chip" data-sym="€">€</button>
+            <button type="button" class="chip" data-sym="£">£</button>
+            <button type="button" class="chip" data-sym="¥">¥</button>
+            <button type="button" class="chip" data-sym="₹">₹</button>
+            <button type="button" class="chip" data-sym="₱">₱</button>
+            <button type="button" class="chip" data-sym="RM">RM</button>
+            <button type="button" class="chip" data-sym="S$">S$</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting">
+        <span class="setting-label">Categories</span>
+        <button type="button" class="row-btn" id="settings-cats">
+          Manage categories &amp; budgets
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="setting">
+        <span class="setting-label">Backup</span>
+        <div class="backup-grid">
+          <button type="button" class="btn-secondary" id="export-csv">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+            Export CSV
+          </button>
+          <button type="button" class="btn-secondary" id="export-json">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+            Export JSON
+          </button>
+          <button type="button" class="btn-secondary span-2" id="import-json">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>
+            Restore from JSON backup
+          </button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+        </div>
+        <p class="setting-note">Your data lives only in this browser. Export now and then to keep a copy.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button type="button" class="toast-action" id="toast-action" hidden></button>
+  </div>
+</body>
+</html>
